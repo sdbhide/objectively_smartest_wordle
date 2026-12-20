@@ -1,50 +1,57 @@
 # Objectively Smartest Wordle
 
-How small can a Wordle solver be and still win **at least 99% of games** when it has no say in the opening word?
+Can a small Bayesian neural network learn when to spend a guess on a clue? In this version of Wordle, the evaluator picks the opening word at random. The solver has at most five guesses left to win.
 
-The evaluator picks the first guess at random. Every solver plays the same opening words against the same hidden answers, so the comparison measures what each solver does with the clues it gets and the five guesses it has left.
+**Phase 1 · Bayesian ML** — We plan to train a compact guess scorer in Google Colab and evaluate the complete solver on a CPU. The long-term goal is to find the smallest tested solver that wins **at least 99% of games** under uniform random openings.
 
-**Status** — Research proposal. The first milestone is a replayable Python benchmark for classical solvers. The targets below are provisional. No solver or benchmark results are available yet.
+[Bayesian ML and Colab implementation plan](bayesian_wordle_colab_plan.md) · [Research PRD](wordle_random_opening_prd.md) · [Benchmark rules and word lists](wordle_roadmap.md)
 
-[Research PRD](wordle_random_opening_prd.md) · [Implementation roadmap and word lists](wordle_roadmap.md)
+## When is a clue worth a guess?
 
-## How the benchmark works
+Imagine two turns remain and four answers are equally likely.
 
-1. Draw a hidden answer uniformly from 2,315 historical answers. Independently draw the opener uniformly from all 12,972 legal guesses, including the answers.
-2. Count the opener as guess one of six. If it matches the answer, the game ends immediately.
-3. Give the solver the public guess and feedback history and the remaining turn count. In normal mode, it can play any legal word, including a probe that cannot be the answer. Under the benchmark’s strict scoring rules, repeated and invalid guesses each cost a turn.
-4. Save the seed, word-list version, and ordered opener–answer pairs so every solver can replay the same games.
+| Possible answer | Feedback for `LEMON` |
+| --- | --- |
+| `LIGHT` | 🟩 ⬜ ⬜ ⬜ ⬜ |
+| `MIGHT` | ⬜ ⬜ 🟨 ⬜ ⬜ |
+| `NIGHT` | ⬜ ⬜ ⬜ ⬜ 🟨 |
+| `RIGHT` | ⬜ ⬜ ⬜ ⬜ ⬜ |
 
-For example, if the evaluator opens with **ALLEY** against **APPLE**, the solver sees the following feedback.
+Guessing one of the four answers gives a 50% chance of winning within two turns. If the guess misses, all three remaining words give the same feedback.
 
-| A | L | L | E | Y |
-|:-:|:-:|:-:|:-:|:-:|
-| 🟩 | 🟨 | ⬜ | 🟨 | ⬜ |
+**Playing `LEMON` guarantees a win in this example.** Each answer produces a different pattern, so the solver knows exactly what to play on the last turn. A word played for information like this is called a *probe*.
 
-The first L is yellow and the second is gray, so the answer contains exactly one L. With five turns left, the solver can try a plausible answer or use a probe to distinguish several candidates at once.
+Now suppose only `LIGHT` and `MIGHT` remain. Guessing either one guarantees a win and takes 1.5 turns on average. The probe always takes two. We’ll use both cases to check whether the model learns when to change tactics.
 
-## What counts as success?
+## How the Bayesian solver will work
 
-| Measure | Initial target | Stretch target |
-| --- | ---: | ---: |
-| Win rate within six guesses under uniform random openings | ≥99% | ≥99.9% |
-| Mean extra guesses versus a matched exact policy, with losses scored as seven | ≤0.15 | ≤0.05 |
+1. **Update the possible answers.** Start with 2,315 equally likely historical answers. After each guess, keep only words that reproduce every clue, including feedback for repeated letters. If 10 answers survive, each has a 10% chance of being correct.
+2. **Predict what happens after a miss.** A shared neural network scores one proposed guess at a time. It learns from completed simulations how likely the solver is to win in one, two, three, or four more guesses, or to lose. Training fits a probability distribution over the network’s weights. At decision time, the solver averages predictions across sampled weights.
+3. **Choose the next word.** Combine the exact chance of solving immediately with the predicted outcomes after a miss. Prefer the lowest expected guess cost, with an extra penalty for losing tuned on validation games.
 
-Scoring a loss as seven prevents a solver from looking fast simply because it loses difficult games. Reports will also show the full guess-count distribution and mean guesses on wins. Where exact search is feasible, the reference policy must face the same opener, answer prior, rules, budget, and scoring objective. Comparisons with approximate lookahead will be labeled as heuristic gaps.
+The proposed PyTorch model has **12 inputs, 16 hidden units, and 5 outputs**. It learns a mean and scale for each of 293 weights and biases, giving 586 trainable values. The same network evaluates every word, so adding legal guesses does not increase the parameter count.
 
-**Size includes everything the solver needs to play.** A solver with zero learned parameters might still rely on a large lookup table. For example, caching one byte of feedback for every guess–answer pair would take about 30 MB before overhead. Computing feedback on demand saves storage but costs time.
+## Phase 1 milestones
 
-The benchmark will report deployment size, peak memory, startup time, and latency per turn and per game. The goal is to identify the smallest tested solver that meets the performance targets and show where extra memory or computation improves play.
+- [ ] **Validate the benchmark on CPU.** Verify the word lists, reserve held-out answers and openers, test duplicate-letter scoring, and replay 1,000 seeded games.
+- [ ] **Generate training examples.** Try different guesses from the same game position and play each branch to completion. The outcomes supply the labels without an expert solver.
+- [ ] **Train in Colab.** Fit the Bayesian scorer and a control with the same architecture and a single estimate for each weight. Check that training resumes on a fresh runtime and that the CPU export reproduces predictions.
+- [ ] **Evaluate on identical games.** Tune on validation games, freeze the finalists, then compare win rates, loss predictions, probe decisions, and resource use on the full benchmark and held-out games.
 
-## Roadmap
+The [Colab plan](bayesian_wordle_colab_plan.md) sets the current implementation order. We’ll decide which other algorithms to explore after reviewing the Bayesian results.
 
-1. **Freeze the games.** Verify the pinned word lists and generate reproducible opener–answer pairs.
-2. **Validate the evaluator.** Test duplicate letters, opening wins, sixth-turn wins, and losses.
-3. **Compare classical solvers.** Start with random consistent guesses and likely answers, then test entropy, minimax, turn-aware probes, and search.
-4. **Measure efficiency and generalization.** Profile each solver on the same hardware and test on held-out openers, answers, and combinations of both.
-5. **Test learning where it helps.** If the baselines reveal a bottleneck, try a compact learned scoring rule alongside exact candidate filtering. A standalone neural solver would have to play from history alone, without dictionary lookup or search. A classical solver could be the final result.
+## How we’ll measure success
 
-See the [roadmap](wordle_roadmap.md) for data sources and acceptance criteria, and the [research PRD](wordle_random_opening_prd.md) for hypotheses, evaluation design, and resource accounting.
+The evaluator draws the opener uniformly from all 12,972 legal guesses, independently of the hidden answer. The opener counts as turn one, even if it wins immediately. Invalid and repeated guesses each consume a turn under the benchmark rules.
+
+| Question | What we’ll report |
+| --- | --- |
+| How often does it win? | Six-turn win rate with a 95% confidence interval. The initial target is 99% and the stretch target is 99.9%. |
+| How efficiently does it play? | Guess-count distribution, average guesses on wins, and mean cost counting each loss as seven guesses. |
+| Does Bayesian learning help? | Paired results against the control, how closely predicted loss probabilities match observed losses, and performance with probes enabled or disabled. |
+| How small and fast is it? | Deployment bytes including code, dictionaries, tables, scalers, and weights, plus peak memory, startup time, and CPU latency per turn and per game. |
+
+Phase 1 will deliver a CPU-ready solver, replayable game lists, and a report covering the model comparison, probe decisions, and resource use. All targets above are provisional.
 
 ## License
 
