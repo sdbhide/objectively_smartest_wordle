@@ -1,0 +1,74 @@
+{
+  "rng": "Python random.Random MT19937, shuffle and choice",
+  "rounding": "floor cumulative boundaries at 80% and 90%",
+  "sources": "8bcd34a338a7c35690ab9c9cca3b9810f8ca29849c906ae4998d645d9e6fce4c",
+  "panels": {
+    "smoke": {
+      "seed": 300,
+      "count": 1000,
+      "opener": "train",
+      "answer": "train",
+      "sha256": "a711627a661510b0ddba3f09a3fd5bb705453172b7eff5d2caf286f4be75bc64"
+    },
+    "train": {
+      "seed": 301,
+      "count": 10000,
+      "opener": "train",
+      "answer": "train",
+      "sha256": "6607eaa4224980be03d4402454dba97017370983de5b6698961f60fd77a0cc06"
+    },
+    "validation": {
+      "seed": 302,
+      "count": 1000,
+      "opener": "validation",
+      "answer": "validation",
+      "sha256": "e5048d5b8b0274996f8b641084975c9bcf23a17b818bdcf02c04cc209824dadc"
+    },
+    "unseen_openers": {
+      "seed": 303,
+      "count": 1000,
+      "opener": "test",
+      "answer": "train",
+      "sha256": "6ea7aefbba4af05d7cb39d09d1413a568b4f7dab6ece78bca96e1145ff2bbe36"
+    },
+    "unseen_answers": {
+      "seed": 304,
+      "count": 1000,
+      "opener": "train",
+      "answer": "test",
+      "sha256": "b697b5db0c62ece0f1660a8a8b8d1f94885500f3fadb3ced61c2f26a71fac6e6"
+    },
+    "unseen_both": {
+      "seed": 305,
+      "count": 1000,
+      "opener": "test",
+      "answer": "test",
+      "sha256": "9921178bf1ff065abf728b262b1aa59637c4443b1bdf9d35047bd479bde6e45b"
+    },
+    "headline": {
+      "seed": 306,
+      "count": 100000,
+      "opener": "all",
+      "answer": "all",
+      "sha256": "7d835d223de53a0d0e582180bb12bbba18a9bb078040e5b0796a81e3deb7a93f"
+    }
+  },
+  "answer": {
+    "seed": 1701,
+    "hashes": {
+      "train": "fd989b94afbc8cfbe1abafd31edec1ebb3960ab9bbc54ebf435af9aa1eef7144",
+      "validation": "5d509617b33f10324e6a4924378afc2a795c9ddc09826106f057353f519b4a23",
+      "test": "ac860dcb3e184ea8b9490d6db54ea5d97f826b7400fdde1d483498a6986ef012",
+      "all": "f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee"
+    }
+  },
+  "opener": {
+    "seed": 1702,
+    "hashes": {
+      "train": "3d842a58e28e7c6ba9d36f119a128ace1f53bca3eef324197b52044ab82926bb",
+      "validation": "015751d727bc7b736bd81c96634c28093bd5b1773f36338e6f9679c394ee4f5a",
+      "test": "b2a4ae5e79d28f86a909363eecafc5e15e85678ab54a38990c214dcb8d98cce3",
+      "all": "feacc549249b5dcb43e2799fbbcda14ebc33d55904fb15d043779104e60c1579"
+    }
+  }
+}

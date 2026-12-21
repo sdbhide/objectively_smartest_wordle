@@ -1,6 +1,6 @@
 # Randomized-opening Wordle benchmark roadmap
 
-The first deliverable is a replayable benchmark for comparing classical solvers. The evaluator picks the opening word independently of the answer. Every policy plays the same opener–answer pairs, so differences in results measure decisions made after the opening. The research goal is to identify the smallest evaluated solver that meets the performance targets.
+The [CPU pilot](README.md#reproduce-the-cpu-pilot) completes benchmark steps 1 and 2 below and generates round-zero labels. The [Colab plan](bayesian_wordle_colab_plan.md) moves Bayesian training and its point-estimate control ahead of the remaining classical comparisons. The installed CLI combines corpus and manifest preparation in one command. Generated traces and shards stay outside Git, with hashes and counts in reports/. The evaluator picks the opening word independently of the answer. Every policy plays the same opener–answer pairs, so differences in results measure decisions made after the opening. The research goal is to identify the smallest evaluated solver that meets the performance targets.
 
 ## Files to download
 

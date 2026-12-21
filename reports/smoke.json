@@ -1,0 +1,22 @@
+{
+  "games": 1000,
+  "policy": "uniform-survivor",
+  "seed": 245,
+  "win_rate": 0.988,
+  "mean_cost": 4.098,
+  "mean_win": 4.062753036437247,
+  "distribution": [
+    0,
+    29,
+    252,
+    405,
+    232,
+    70,
+    12
+  ],
+  "index_sha256": "5a1c5722cd2e812090fea9db1951c29424d625412a0a93860f17926993b8703a",
+  "panel": "smoke",
+  "files": {
+    "trace.jsonl": "31a7f6c2547d29ad2cde43928943cea9d6b06838b30dae68d0cc510f4c265160"
+  }
+}

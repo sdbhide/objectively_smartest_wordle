@@ -1,0 +1,12 @@
+{
+  "wordle-answers-alphabetical.txt": {
+    "url": "https://gist.githubusercontent.com/cfreshman/a03ef2cba789d8cf00c08f767e0fad7b/raw/50838083dca5359b3cacf1ab677059b40c0e025e/wordle-answers-alphabetical.txt",
+    "sha256": "5209b35f823f8b80f0404f863bd80df06d6a966c6eb1016d69f38badc6eed5d0",
+    "count": 2315
+  },
+  "wordle-allowed-guesses.txt": {
+    "url": "https://gist.githubusercontent.com/cfreshman/cdcdf777450c5b5301e439061d29694c/raw/cc443a0688b07ab5947afd3975160975547fc513/wordle-allowed-guesses.txt",
+    "sha256": "99be2e38dadf3e26952af7cb4d963f65b632d5de91aa99e5ce308e4dc9617b65",
+    "count": 10657
+  }
+}

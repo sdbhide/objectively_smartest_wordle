@@ -1,0 +1,16 @@
+answer_split = 1701
+opener_split = 1702
+replay_policy = 245
+rollout_policy = 246
+probe_rate = 0.10
+shard_size = 1000
+
+# seed, number of games, opener pool, answer pool
+[panels]
+smoke = [300, 1000, "train", "train"]
+train = [301, 10000, "train", "train"]
+validation = [302, 1000, "validation", "validation"]
+unseen_openers = [303, 1000, "test", "train"]
+unseen_answers = [304, 1000, "train", "test"]
+unseen_both = [305, 1000, "test", "test"]
+headline = [306, 100000, "all", "all"]

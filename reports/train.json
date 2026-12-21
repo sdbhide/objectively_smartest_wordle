@@ -1,0 +1,29 @@
+{
+  "rows": 123968,
+  "turn_2": 79976,
+  "losses": 7720,
+  "immediate": 5136,
+  "probes": 69423,
+  "turn_6": 2496,
+  "turn_3": 19152,
+  "turn_4": 15544,
+  "turn_5": 6800,
+  "policy": "random-v0",
+  "games": 10000,
+  "seed": 246,
+  "probe_rate": 0.1,
+  "index_sha256": "5a1c5722cd2e812090fea9db1951c29424d625412a0a93860f17926993b8703a",
+  "panel": "train",
+  "files": {
+    "random-v0-000.npz": "3a7c1fcb7ad8c68ce6fdc03f5cf2349a95cae19a7331bb8bcdbf611cf0f53208",
+    "random-v0-001.npz": "347c4bcf7ab13366aabd879396ba5c6ae4d11d58f8c1cfde28b9c5ceb1cdf4bc",
+    "random-v0-002.npz": "e5bb6c95d21bd0994c3730019db461a10434154f667c29793f57dde8b09d4adf",
+    "random-v0-003.npz": "27e2c2b9c2a903ea460b0f3e0503cd09952d3b61ce7f673e45c8662039fd1f9d",
+    "random-v0-004.npz": "2474119d50deee476690711d18b65640218630c07671787aa28d596ae0ce4498",
+    "random-v0-005.npz": "77e2ad5caab5138172e2bc236a7c3c2a366c921cd1d2ff4acdf0d8f1cf6d74e3",
+    "random-v0-006.npz": "9138209faff7cb37af9896f08bea2740cbabd2a791b9befbb2849dc1851014c6",
+    "random-v0-007.npz": "442425b8fdff738afeb1a0403cbe50ac8ba4f38e77533b5509e47729e674ba63",
+    "random-v0-008.npz": "810a4579e6f50d1ae7087aca27a62fbee94f9549b438fbf3115c3ba29f771063",
+    "random-v0-009.npz": "1a5d0ede94f3a095c9829e7d001274d9a33de92119a716a792dd89b2c5a91226"
+  }
+}
