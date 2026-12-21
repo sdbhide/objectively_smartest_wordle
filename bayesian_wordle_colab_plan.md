@@ -46,9 +46,9 @@ Record the Python and package versions that pass the tests. Add project dependen
 | `src/wordle_bench/belief.py`, `features.py` | Update candidates and summarize each possible action |
 | `src/wordle_bench/rollouts.py`, `policies/bayesian.py` | Produce outcome labels and score guesses |
 | `src/wordle_bench/train.py`, `metrics.py`, `cli.py` | Fit, resume, export, replay and profile |
-| `configs/bayes_v1.toml`, `tests/`, `notebooks/01_bayesian_policy.ipynb` | Store settings, regression tests and the Colab workflow |
+| `configs/bayes_v1.toml`, `tests/`, `notebooks/01_bayesian_policy.py` | Store settings, regression tests and the Colab workflow |
 
-**Done when** a fresh checkout can install the package and run its tests on CPU. The [CPU pilot](README.md#reproduce-the-cpu-pilot) combines preparation and manifest generation in the installed CLI. Training and the notebook remain pending.
+**Done when** a fresh checkout can install the package and run its tests on CPU. The [CPU pilot](README.md#reproduce-the-cpu-pilot) combines preparation and manifest generation in the installed CLI. The [Jupytext source](notebooks/01_bayesian_policy.py) drives training, recovery and export. See the [local run](README.md#local-validation-run).
 
 ## 3. Freeze the corpus and split before generating training games
 
@@ -134,6 +134,8 @@ Implement one shared PyTorch network with 12 inputs, 16 hidden units, a tanh act
 
 ## 8. Run the project on paid Google Colab
 
+The first implementation uses the [Jupytext script](notebooks/01_bayesian_policy.py) and a NumPy scorer in `src/wordle_bench/scorer.py`. It uses deterministic epoch-specific random streams and resumes at epoch boundaries. The newest valid epoch file is selected by checksum. Each checkpoint includes the best weights so far. A vectorized feedback calculation replaces the optional full table for validation. Loss penalty is zero for this pilot. Wider sweeps, device benchmarking and final evaluation are still pending.
+
 Use one notebook with the following cell order. Develop and test modules in the repository first. Push the implementation branch before cloning it in Colab. Keep all secrets, checkpoints and private Drive paths out of committed notebook outputs.
 
 | Session | Runtime | Work | Persist before disconnecting |
@@ -194,7 +196,7 @@ Plot deployment bytes against win rate and mean cost, and report latency alongsi
 - [x] Verify the two existing raw lists and write the corpus manifest.
 - [x] Freeze identity splits and implement the 1,000-game CPU replay with duplicate-letter tests.
 - [x] Inspect one branching game by hand, including a probe and an immediate win.
-- [ ] Generate a small training shard and fit the 16-unit Bayesian scorer and point-estimate control.
+- [x] Generate a small training shard and fit the 16-unit Bayesian scorer and point-estimate control.
 - [ ] Resume a Colab run on a new VM and verify CPU export parity.
 - [ ] Run one improvement round and the validation sweep, then evaluate the locked finalists.
 - [ ] Update the README and roadmap with the actual run commands, measured results and any change in research direction.
