@@ -33,12 +33,57 @@ The proposed PyTorch model has **12 inputs, 16 hidden units, and 5 outputs**. It
 
 ## Phase 1 milestones
 
-- [ ] **Validate the benchmark on CPU.** Verify the word lists, reserve held-out answers and openers, test duplicate-letter scoring, and replay 1,000 seeded games.
-- [ ] **Generate training examples.** Try different guesses from the same game position and play each branch to completion. The outcomes supply the labels without an expert solver.
+- [x] **Validate the benchmark on CPU.** Verify the word lists, reserve held-out answers and openers, test duplicate-letter scoring, and replay 1,000 seeded games.
+- [x] **Generate training examples.** Try different guesses from the same game position and play each branch to completion. The outcomes supply the labels without an expert solver.
 - [ ] **Train in Colab.** Fit the Bayesian scorer and a control with the same architecture and a single estimate for each weight. Check that training resumes on a fresh runtime and that the CPU export reproduces predictions.
 - [ ] **Evaluate on identical games.** Tune on validation games, freeze the finalists, then compare win rates, loss predictions, probe decisions, and resource use on the full benchmark and held-out games.
 
 The [Colab plan](bayesian_wordle_colab_plan.md) sets the current implementation order. We’ll decide which other algorithms to explore after reviewing the Bayesian results.
+
+## Reproduce the CPU pilot
+
+Run from the repository root on Python 3.11 or later. The recorded run used Python 3.12.14, NumPy 2.5.5 and pytest 9.2.0 on Linux.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+pytest -q
+wordle-bench prepare
+wordle-bench replay
+wordle-bench generate
+python scripts/audit.py
+```
+
+`prepare` rebuilds the sorted corpus, identity lists and ordered CSV pairs from the pinned [sources](data/sources.json) and [settings](configs/bayes_v1.toml). Replay and generation verify the frozen files before use. Check [the manifest index](data/manifests/index.json) for hashes, seeds and pool assignments. The split uses floor boundaries at 80% and 90% after independent shuffles.
+
+| Identity | Train | Validation | Test |
+| --- | ---: | ---: | ---: |
+| Answer | 1,852 | 231 | 232 |
+| Opener | 10,377 | 1,297 | 1,298 |
+
+All 2,315 answers remain in the initial belief. The smoke and training panels draw independently with replacement from training identities. Validation, three holdout panels and the 100,000-game full-corpus panel remain unevaluated.
+
+**[CPU replay](reports/smoke.json)**. Uniform guesses from surviving answers won 988 of 1,000 games. Wins took 4.063 guesses on average. Mean cost was 4.098 with losses scored as seven. Two runs produced the same trace hash. The distribution in the report lists wins on turns one through six followed by losses. These results measure the random control on the smoke panel.
+
+**[Round-zero training data](reports/train.json)**. Generation took about 68 seconds for 10,000 games in this workspace. Three openers won immediately. The audit verified 123,968 branches from 15,496 positions, including 69,423 probe moves, 7,720 losses and 5,136 immediate wins. That leaves 118,832 conditional examples.
+
+The continuation policy samples a survivor uniformly, with a 10% chance of a random unplayed probe when multiple candidates and turns remain. It plays a sole survivor directly. We sample eight distinct actions per position, aiming for four candidates and four probes and filling shortages from the other group. Collection covers turn two and one uniformly preselected turn from three through six if reached. This avoids selecting positions based on future outcomes and produces more early examples. Even a forced position can have exploratory branches.
+
+The trace and ten 1,000-game NumPy shards live under ignored `artifacts/`. Use only the 12 columns in `x` as model inputs. Each shard lists their names in `features`. For example, load one shard for conditional training with
+
+```python
+import numpy as np
+
+with np.load("artifacts/train/random-v0-000.npz") as shard:
+    rows = shard["rows"]
+misses = rows[rows["outcome"] != 0]
+x = misses["x"]
+y = misses["outcome"].astype("int64") - 1
+mask = misses["mask"]
+```
+
+Outcome 0 marks an immediate win. Values 1–4 count additional guesses after a miss and 5 means loss. The five mask entries mark feasible conditional classes in that order. Game IDs are zero-based CSV data row numbers. For audit only, `words` and `feedback` store the complete path with empty words and −1 padding. The first `turn - 1` entries are public history. Later entries reveal the outcome. For example, game 0 reached turn six after POPSY, SIEGE, SAINT, SWIFT and SKIRT. STILT won immediately and all seven probe branches lost.
 
 ## How we’ll measure success
 

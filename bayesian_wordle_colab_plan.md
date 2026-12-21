@@ -10,7 +10,7 @@ The first deliverable is a reproducible experiment that learns from completed ga
 
 ## 1. Keep the benchmark and change the order of work
 
-The repository’s README and roadmap currently prioritize classical solvers. Keep their corpus, replay and scoring specifications. Move the learned policy immediately after evaluator validation. Defer a suite of entropy, minimax, lookahead and exact-search solvers to a later comparison phase. No expert solver or optimal trajectory dataset is needed to start.
+The original roadmap prioritized classical solvers. Keep their corpus, replay and scoring specifications. Move the learned policy immediately after evaluator validation. Defer a suite of entropy, minimax, lookahead and exact-search solvers to a later comparison phase. No expert solver or optimal trajectory dataset is needed to start.
 
 This first experiment belongs to the PRD’s **hybrid track**. It uses a dictionary and an exact consistency check. Two kinds of uncertainty play different roles.
 
@@ -48,7 +48,7 @@ Record the Python and package versions that pass the tests. Add project dependen
 | `src/wordle_bench/train.py`, `metrics.py`, `cli.py` | Fit, resume, export, replay and profile |
 | `configs/bayes_v1.toml`, `tests/`, `notebooks/01_bayesian_policy.ipynb` | Store settings, regression tests and the Colab workflow |
 
-**Done when** a fresh checkout can install the package and run its tests on CPU. No future script or notebook in this plan is assumed to exist today.
+**Done when** a fresh checkout can install the package and run its tests on CPU. The [CPU pilot](README.md#reproduce-the-cpu-pilot) combines preparation and manifest generation in the installed CLI. Training and the notebook remain pending.
 
 ## 3. Freeze the corpus and split before generating training games
 
@@ -191,9 +191,9 @@ Plot deployment bytes against win rate and mean cost, and report latency alongsi
 
 ## 10. First implementation checklist
 
-- [ ] Verify the two existing raw lists and write the corpus manifest.
-- [ ] Freeze identity splits and implement the 1,000-game CPU replay with duplicate-letter tests.
-- [ ] Inspect one branching game by hand, including a probe and an immediate win.
+- [x] Verify the two existing raw lists and write the corpus manifest.
+- [x] Freeze identity splits and implement the 1,000-game CPU replay with duplicate-letter tests.
+- [x] Inspect one branching game by hand, including a probe and an immediate win.
 - [ ] Generate a small training shard and fit the 16-unit Bayesian scorer and point-estimate control.
 - [ ] Resume a Colab run on a new VM and verify CPU export parity.
 - [ ] Run one improvement round and the validation sweep, then evaluate the locked finalists.
