@@ -5,3 +5,5 @@ __pycache__/
 artifacts/
 checkpoints/
 build/
+
+.ipynb_checkpoints/
